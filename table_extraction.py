@@ -439,7 +439,8 @@ def generate_table_report(excel_file, out_json="Detected_Tables_report.json"):
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
     print(f"Table extraction report saved to {out_json}")
-    return out_json
+
+    return report
 
 
 # -------------------------------------------------
@@ -554,7 +555,7 @@ class SafeEncoder(json.JSONEncoder):
         return super().default(obj)
 
 
-def extract_formulas(excel_filepath, table_json_file, output_json_file):
+def extract_formulas(excel_filepath, table_json_structure, output_json_file):
     """
     Extracts formulas and their dependencies from an Excel workbook.
 
@@ -573,8 +574,10 @@ def extract_formulas(excel_filepath, table_json_file, output_json_file):
     """
     excel_filepath = ensure_xlsx(excel_filepath)
 
-    with open(table_json_file, "r", encoding="utf-8") as f:
-        table_info = json.load(f)
+    """with open(table_json_file, "r", encoding="utf-8") as f:
+        table_info = json.load(f)"""
+
+    table_info = table_json_structure
 
     formula_records = []
 
@@ -624,6 +627,8 @@ def extract_formulas(excel_filepath, table_json_file, output_json_file):
     with open(output_json_file, "w", encoding="utf-8") as f:
         json.dump(formula_records, f, indent=2, cls=SafeEncoder)
     print(f"Extracted formulas with header context saved to {output_json_file}")
+
+    return formula_records
 
 import os
 

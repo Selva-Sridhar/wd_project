@@ -231,11 +231,12 @@ class ExcelFormulaDocGenerator:
         except Exception as e:
             return f"Error generating documentation for {sheet_name}: {str(e)}"
 
-    def generate_full_documentation(self, json_file_path: str, output_file: str = "formula_documentation.txt"):
+    def generate_full_documentation(self, json_file, output_file: str = "formula_documentation.txt"):
         """Generate complete documentation for all sheets in the JSON file."""
 
         print("Loading formulas...")
-        formulas = self.load_formulas(json_file_path)
+        """formulas = self.load_formulas(json_file_path)"""
+        formulas = json_file
 
         print("Grouping formulas by sheet...")
         sheets = self.group_by_sheet(formulas)
@@ -244,7 +245,7 @@ class ExcelFormulaDocGenerator:
         documentation = "=" * 80 + "\n"
         documentation += "EXCEL FORMULA DOCUMENTATION\n"
         documentation += "=" * 80 + "\n\n"
-        documentation += f"Generated from: {json_file_path}\n"
+        """documentation += f"Generated from: {json_file_path}\n"""
         documentation += f"Total Sheets: {len(sheets)}\n"
         documentation += f"Total Formulas: {len(formulas)}\n\n"
         documentation += "=" * 80 + "\n\n"

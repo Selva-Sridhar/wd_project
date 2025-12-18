@@ -139,7 +139,7 @@ def load_json_file(json_path: str) -> dict:
         print(f"[ERROR] Failed to load JSON file {json_path}: {e}")
         raise
 
-def extract_and_store_tables_from_json(conn, tables_json_path: str, file_name: str, excel_file: str = None):
+def extract_and_store_tables_from_json(conn, tables_json, file_name: str, excel_file: str = None):
     """
     Extract tables from JSON and store in PostgreSQL.
 
@@ -155,7 +155,7 @@ def extract_and_store_tables_from_json(conn, tables_json_path: str, file_name: s
     import openpyxl
 
     # Load tables JSON
-    tables_data = load_json_file(tables_json_path)
+    tables_data = tables_json
 
     cursor = conn.cursor()
     table_info_map = {}
@@ -312,7 +312,7 @@ def insert_table_data_copy_fast(cursor, metadata_id: int, data_rows: list):
     cursor.copy_from(buffer, 'table_data', sep='|',
                      columns=('metadata_id', 'row_number', 'data'))
 
-def extract_and_store_formulas_from_json(conn, formulas_json_path: str, file_name: str):
+def extract_and_store_formulas_from_json(conn, formulas_json, file_name: str):
     """
     Extract formulas from JSON and store in PostgreSQL.
 
@@ -322,7 +322,7 @@ def extract_and_store_formulas_from_json(conn, formulas_json_path: str, file_nam
         file_name: Base filename
     """
     # Load formulas JSON
-    formulas_data = load_json_file(formulas_json_path)
+    formulas_data = formulas_json
 
     cursor = conn.cursor()
     buffer = StringIO()
@@ -370,7 +370,7 @@ def extract_and_store_formulas_from_json(conn, formulas_json_path: str, file_nam
 
     conn.commit()
 
-def process_json_to_postgres(tables_json_path: str, formulas_json_path: str,
+def process_json_to_postgres(tables_json, formulas_json,
                               file_name: str, excel_file: str = None):
     """
     COMPLETE JSON TO POSTGRESQL PIPELINE.
@@ -388,13 +388,13 @@ def process_json_to_postgres(tables_json_path: str, formulas_json_path: str,
         # Create schema
         create_schema(conn)
 
-        print(f"\n[INFO] Processing tables from: {tables_json_path}")
+        #print(f"\n[INFO] Processing tables from: {tables_json_path}")
         table_info_map = extract_and_store_tables_from_json(
-            conn, tables_json_path, file_name, excel_file
+            conn, tables_json, file_name, excel_file
         )
 
-        print(f"\n[INFO] Processing formulas from: {formulas_json_path}")
-        extract_and_store_formulas_from_json(conn, formulas_json_path, file_name)
+        #print(f"\n[INFO] Processing formulas from: {formulas_json_path}")
+        extract_and_store_formulas_from_json(conn, formulas_json, file_name)
 
         print(f"\n[INFO] Creating indexes...")
         create_indexes(conn)

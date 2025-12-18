@@ -19,13 +19,13 @@ def main():
     tables_json_path = outputs_dir / f"{Path(excel_file).stem}_tables.json"
     formulas_json_path = outputs_dir / f"{Path(excel_file).stem}_formulas.json"
 
-    generate_table_report(excel_file, tables_json_path)
-    extract_formulas(excel_file,table_json_file=tables_json_path,output_json_file=formulas_json_path)
+    table_structure_report = generate_table_report(excel_file, tables_json_path)
+    table_formulas = extract_formulas(excel_file,table_json_structure=table_structure_report,output_json_file=formulas_json_path)
 
     # 2. Store both JSONs in PostgreSQL
     process_json_to_postgres(
-        str(tables_json_path),
-        str(formulas_json_path),
+        table_structure_report, #table_structure_report
+        table_formulas, #table_formulas
         file_name=Path(excel_file).name,
         excel_file=str(excel_file)
     )
@@ -33,7 +33,7 @@ def main():
     # 3. Generate documentation from formulas JSON
     doc_gen = ExcelFormulaDocGenerator()
     documentation_path = docs_dir / f"{Path(excel_file).stem}_documentation.txt"
-    doc_gen.generate_full_documentation(str(formulas_json_path), str(documentation_path))
+    doc_gen.generate_full_documentation(table_formulas, str(documentation_path))
 
     print(f"✓ Pipeline complete. Docs in {documentation_path}")
 

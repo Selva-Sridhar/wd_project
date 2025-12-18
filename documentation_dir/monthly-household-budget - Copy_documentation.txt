@@ -2,7 +2,6 @@
 EXCEL FORMULA DOCUMENTATION
 ================================================================================
 
-Generated from: outputs_dir\monthly-household-budget - Copy_formulas.json
 Total Sheets: 1
 Total Formulas: 193
 
@@ -25,264 +24,281 @@ PART 1: FULL OVERVIEW
 ================================================================================
 
 1.1 Sheet Purpose
-   The primary purpose of the "Budget" sheet is to track and analyze financial performance by comparing budgeted amounts against actual expenditures and income. It serves as a comprehensive financial overview, breaking down finances into various categories such as income, home expenses, savings, daily living, and more. The sheet highlights variances, allowing users to understand where they are over or under budget.
+   The primary purpose of the "Budget" sheet is to provide a comprehensive financial overview by tracking and comparing budgeted amounts against actual expenditures and income. It serves as a tool for detailed variance analysis across numerous income and expense categories. The sheet aims to solve the business problem of understanding financial performance relative to planning, identifying areas of overspending or underspending, and providing clear totals for various financial segments.
 
 1.2 Sheet Structure
-   The sheet is structured around multiple Excel Tables, each representing a specific financial category (e.g., Income, Savings, Home Expenses). Each table likely contains individual line items with columns for "Budget" and "Actual" amounts. The sheet then aggregates these individual items into subtotal rows for each category, followed by overarching grand totals or net calculations. Column 'D' and 'I' are consistently used to display the 'Difference' or variance for individual line items and category totals, respectively. Dynamic headers using concatenation are used for category total rows.
+   The data on this sheet is highly organized, making extensive use of Excel's structured table features. It appears to be segmented into numerous categories for both income and various types of expenses (e.g., SAVINGS, HOME EXPENSES, OBLIGATIONS, DAILY LIVING, etc.). Each category likely corresponds to its own Excel Table (Table2, Table5, Table6, etc.), allowing for individual tracking of Budget, Actual, and Difference values. The sheet aggregates these individual table totals into a higher-level summary, culminating in overall financial balances. It includes total rows (often using SUBTOTAL functions) for each category and grand totals across multiple categories.
 
 1.3 Key Calculations
-   1.  Variance Calculation (Budget vs. Actual): The most frequent calculation, `=([Budget]-[Actual])` or `=([Actual]-[Budget])`, determines the difference between planned and spent/received amounts for individual line items and categories. This indicates overspending or savings.
-   2.  Category Subtotals: Formulas like `=SUBTOTAL(9,[Budget])` sum up the "Budget", "Actual", and "Difference" for each financial category, providing a quick summary of performance within those categories.
-   3.  Grand Totals/Net Balances: Formulas like `=Table2[[#Totals],[Budget]]` and `=SUM(Table5[[#Totals],[Budget]], ...)` aggregate totals from multiple tables to calculate overall income, overall expenses, and ultimately the net budget, net actual, and net variance.
-   4.  Dynamic Category Headers: Formulas such as `="Total " & Table2[[#Headers],[INCOME]]` generate descriptive total labels for each category dynamically, ensuring consistency and ease of updates.
+   1. Variance Calculation: Subtracting "Budget" from "Actual" (or vice-versa) to find the difference for individual items and category totals.
+   2. Category Totals: Using the SUBTOTAL function to sum the "Budget", "Actual", and "Difference" columns within individual expense or income categories, allowing for flexible aggregation (e.g., when filters are applied).
+   3. Grand Totals (Budget): Summing the budgeted totals from multiple distinct tables (e.g., all expense tables) to arrive at an overall budgeted expense figure.
+   4. Grand Totals (Actual): Summing the actual totals from multiple distinct tables (e.g., all expense tables) to arrive at an overall actual expense figure.
+   5. Summary Balances: Calculating overall balances by subtracting aggregated expense totals from aggregated income totals, for both budget and actual scenarios, and then finding the difference between these balances.
 
 1.4 Data Flow
-   Input Sources: The primary input comes from numerous Excel Tables (e.g., Table2 for Income, Table5 through Table21 for various expense categories). These tables hold the detailed "Budget" and "Actual" figures for individual financial line items.
+   The data flow is structured from detailed inputs to consolidated outputs:
+   - Input Sources: Individual budget and actual figures are entered within numerous structured tables (e.g., Table2 for Income, Table5 for Home Expenses, Table6 for Savings, etc.). Each table likely contains columns for "Budget", "Actual", and "Difference".
+   - Processing:
+     - Within each table, "Difference" columns are calculated by subtracting "Budget" from "Actual" or vice-versa.
+     - SUBTOTAL functions are used at the bottom of each category's section to sum the "Budget", "Actual", and "Difference" columns, providing category-level totals.
+     - Specific formulas directly reference the `[[#Totals],[Column Name]]` property of various tables to extract their respective grand totals.
+     - A large SUM function aggregates the `[[#Totals],[Budget]]` from all individual expense tables to compute a total budgeted expense. A similar SUM aggregates all `[[#Totals],[Actual]]` values for total actual expenses.
+   - Outputs:
+     - Item-level differences (variances).
+     - Category-level "Budget", "Actual", and "Difference" totals.
+     - Consolidated "Total Budget" and "Total Actual" income and expense figures.
+     - Overall financial balances (e.g., "Budget Income - Total Budget Expenses").
+     - Final variance between overall budgeted and actual balances.
 
-   Processing:
-   1.  Individual Variances: For each line item within a table, a subtraction formula calculates the 'Difference' between "Actual" and "Budget" (or vice versa).
-   2.  Category Subtotals: `SUBTOTAL` functions then aggregate these "Budget", "Actual", and "Difference" values for entire categories, typically displayed in dedicated "Total" rows.
-   3.  Grand Aggregations: `SUM` formulas gather the `[[#Totals],[Budget]]` or `[[#Totals],[Actual]]` from multiple specific tables to compute overall financial summaries (e.g., total income, total expenses).
-   4.  Net Calculations: Further subtraction formulas combine these grand aggregations to determine net budget, net actual, and the final net variance for the entire budget.
-
-   Outputs: The sheet outputs detailed variances per line item, summarized financial performance per category, and overall net financial positions and variances. Dynamic text labels for category totals improve readability.
+   - Which cells feed into which calculations?
+     - Individual "Budget" and "Actual" data points within tables (e.g., B5, C5, B16, C16) feed into item-level "Difference" calculations (e.g., D5, D16).
+     - Columns of data within each table feed into their respective SUBTOTALs (e.g., the 'Budget' column feeds into SUBTOTAL(9,[Budget])).
+     - The "Total Budget" and "Total Actual" rows within tables (e.g., Table2[[#Totals],[Budget]], Table2[[#Totals],[Actual]]) feed into higher-level summary calculations like I5, G6, H6.
+     - Calculated totals from cells like G5 (Total Budget Income), H5 (Total Actual Income), G6 (Total Budget Expenses), and H6 (Total Actual Expenses) feed into overall balance and variance calculations (G7, H7, I7).
 
 ================================================================================
 PART 2: FORMULA DOCUMENTATION (GROUPED BY PATTERN)
 ================================================================================
 
-Pattern: SUBTRACTION
+Pattern: SIMPLE SUBTRACTION (Item-level Variances)
 
-  Formula Examples:
-    1.  Readable Formula: =[Actual]-[Budget]
-        Mathematical Notation: Actual - Budget = Difference
-        Occurrence Count: 8 formulas follow this pattern
-        Applied to Cells: D5, D6, D7, D8, D9, D10, D11, D12
-        Purpose: This formula calculates the numerical difference between an 'Actual' value and a 'Budget' value, resulting in a 'Difference' or variance. It's used to identify if actual spending or income exceeded or fell short of the budget.
-        Dependencies: Depends on the 'Actual' column and the 'Budget' column within the same row or contextual range.
-        Business Context: Provides immediate feedback on financial performance at an individual line-item level. A positive difference indicates Actual > Budget (e.g., more income than budgeted, or more expenses than budgeted).
+Formula Examples:
+  - Readable formula: "=[Actual]-[Budget]"
+  - Mathematical notation: "Actual - Budget = Difference"
+  - Readable formula: "=[Budget]-[Actual]"
+  - Mathematical notation: "Budget - Actual = Difference"
 
-    2.  Readable Formula: =[Budget]-[Actual]
-        Mathematical Notation: Budget - Actual = Difference
-        Occurrence Count: 108 formulas follow this pattern
-        Applied to Cells: D16, I16, D17, I17, D18, I18, D19, I19, D20, I20, D21, I21, D22, I22, D23, D24, D25, D26, I26, D27, I27, D28, I28, I29, I30, I31, D32, I32, D33, I33, D34, I34, D35, D36, D37, D38, I38, D39, I39, D40, I40, D41, I41, I42, D45, D46, I46, D47, I47, D48, I48, D49, I49, D50, I50, D51, I51, D52, I52, I53, I54, I55, D56, I56, D57, D58, D59, D60, I60, D61, I61, I62, I63, D65, D66, D67, I67, D68, I68, D69, I69, I70, I71, D73, D74, D75, I75, D76, I76, D77, I77, I78, I79, I80, D81, D82, D83, I84, I85, I86, D87, I87, D88, I88, D89, I89, D90, I90
-        Purpose: This is the inverse variance calculation, determining the difference between a 'Budget' value and an 'Actual' value. It is predominantly used for individual line items and aggregated categories to show how much was "left over" or "overspent" from the budget.
-        Dependencies: Depends on the 'Budget' column and the 'Actual' column within the same row or contextual range.
-        Business Context: The most common way to display budget variance, where a positive number signifies savings or being under budget, and a negative number indicates overspending.
+Occurrence Count: 116 formulas follow this pattern (8 for `=[Actual]-[Budget]`, 108 for `=[Budget]-[Actual]`)
 
-    3.  Readable Formula: =[Actual]-[Difference]
-        Mathematical Notation: (Total Budget) - (Total Actual) = Overall Variance
-        Occurrence Count: 2 formulas follow this pattern
-        Applied to Cells: I5, I6
-        Purpose: Calculates the difference between an 'Actual' aggregate value and a 'Difference' aggregate value. In context (e.g., I5 being G5-H5), G5 represents 'Total Budget' for a category (like Income) and H5 represents 'Total Actual' for that category. The formula, therefore, calculates the variance between the total budgeted and total actual amounts for that specific aggregation.
-        Dependencies: Depends on specific aggregate values. For I5, it depends on G5 (Total Budget Income) and H5 (Total Actual Income).
-        Business Context: Provides a summary variance for larger financial components, like total income or a specific expense grouping. Note: The column names 'Actual' and 'Difference' in the readable formula are contextual and may refer to different underlying values (like 'Total Budget' and 'Total Actual') than their literal meaning.
+Applied to Cells:
+  D5, D6, D7, D8, D9, D10, D11, D12 (for `=[Actual]-[Budget]`)
+  D16, I16, D17, I17, D18, I18, D19, I19, D20, I20, D21, I21, D22, I22, D23, D24, D25, D26, I26, D27, I27, D28, I28, I29, I30, I31, D32, I32, D33, I33, D34, I34, D35, D36, D37, D38, I38, D39, I39, D40, I40, D41, I41, I42, D45, D46, I46, D47, I47, D48, I48, D49, I49, D50, I50, D51, I51, D52, I52, I53, I54, I55, D56, I56, D57, D58, D59, D60, I60, D61, I61, I62, I63, D65, D66, D67, I67, D68, I68, D69, I69, I70, I71, D73, D74, D75, I75, D76, I76, D77, I77, I78, I79, I80, D81, D82, D83, I84, I85, I86, D87, I87, D88, I88, D89, I89, D90, I90 (for `=[Budget]-[Actual]`)
 
-    4.  Readable Formula: =[Actual]-[Actual]
-        Mathematical Notation: (Total Income Budget) - (Total Expenses Budget) = Net Budget
-        Occurrence Count: 1 formula follows this pattern
-        Applied to Cells: G7
-        Purpose: Calculates a net balance by subtracting a total expense budget from a total income budget. It gives the net financial position based on budgeted figures.
-        Dependencies: Depends on two aggregate 'Actual' values. In context (G7 being G5-G6), G5 is the 'Total Budget Income' and G6 is the 'Total Budget Expenses'.
-        Business Context: Crucial for determining overall financial health according to the budget, indicating projected surplus or deficit.
+Purpose:
+  These formulas calculate the variance or difference between two financial figures, typically "Actual" and "Budget" amounts, at an itemized level within various categories. The two variations capture the difference in either direction (Actual minus Budget, or Budget minus Actual) depending on the desired interpretation of the variance (e.g., positive for over budget or under budget). This is crucial for tracking individual financial line items.
 
-    5.  Readable Formula: =[Difference]-[Difference]
-        Mathematical Notation: (Total Income Actual) - (Total Expenses Actual) = Net Actual
-        Occurrence Count: 1 formula follows this pattern
-        Applied to Cells: H7
-        Purpose: Calculates a net balance by subtracting total actual expenses from total actual income. It gives the real net financial position.
-        Dependencies: Depends on two aggregate 'Difference' values. In context (H7 being H5-H6), H5 is the 'Total Actual Income' and H6 is the 'Total Actual Expenses'.
-        Business Context: Shows the actual financial surplus or deficit after all income and expenses are accounted for.
+Dependencies:
+  - "Actual": Refers to the actual expenditure or income amount for a specific line item.
+  - "Budget": Refers to the budgeted expenditure or income amount for a specific line item.
+  These formulas depend directly on the corresponding "Actual" and "Budget" values in their respective rows, typically within structured Excel tables.
 
-    6.  Readable Formula: =[Difference]-[Actual]
-        Mathematical Notation: (Net Actual) - (Net Budget) = Net Variance
-        Occurrence Count: 1 formula follows this pattern
-        Applied to Cells: I7
-        Purpose: Calculates the variance between the Net Actual financial position and the Net Budgeted financial position.
-        Dependencies: Depends on the overall 'Net Actual' (H7) and 'Net Budget' (G7) calculations.
-        Business Context: Provides the ultimate variance figure, indicating whether the entire financial picture performed better or worse than budgeted.
+Business Context:
+  These formulas provide immediate insight into financial performance at the most granular level. For users, a positive "Difference" from "Actual - Budget" might indicate overspending or higher-than-expected income, while a negative value implies underspending or lower-than-expected income. The inverse formula `[Budget]-[Actual]` serves the same purpose but may align with a different reporting convention where a positive number signifies 'saving' or 'surplus' relative to budget. They are essential for identifying specific areas requiring attention or explanation.
 
-Pattern: ADDITION/SUM
+---
 
-  Formula Examples:
-    1.  Readable Formula: =SUM(,Table5[[#Totals],[Budget]],Table20[[#Totals],[Budget]],...)
-        Mathematical Notation: SUM(Total Budget from Table5, Total Budget from Table20, ...) = Grand Total Budget Expenses
-        Occurrence Count: 1 formula follows this pattern
-        Applied to Cells: G6
-        Purpose: This formula sums the 'Budget' totals from multiple structured Excel Tables, aggregating all budgeted expenses into a single grand total. The initial blank argument (`,`) is syntactically redundant but harmless.
-        Dependencies: Depends on the `[[#Totals],[Budget]]` row of numerous expense tables (Table5, Table6, Table7, Table8, Table10, Table11, Table12, Table13, Table14, Table15, Table16, Table17, Table18, Table19, Table20, Table21).
-        Business Context: Provides a comprehensive overview of the total budgeted expenses across all categories, essential for high-level budget analysis and net calculations.
+Pattern: SUMMARY SUBTRACTION (Total-level Variances & Balances)
 
-    2.  Readable Formula: =SUM(Table5[[#Totals],[Actual]],Table20[[#Totals],[Actual]],...)
-        Mathematical Notation: SUM(Total Actual from Table5, Total Actual from Table20, ...) = Grand Total Actual Expenses
-        Occurrence Count: 1 formula follows this pattern
-        Applied to Cells: H6
-        Purpose: This formula sums the 'Actual' totals from multiple structured Excel Tables, aggregating all actual expenses into a single grand total.
-        Dependencies: Depends on the `[[#Totals],[Actual]]` row of numerous expense tables (Table5, Table6, Table7, Table8, Table10, Table11, Table12, Table13, Table14, Table15, Table16, Table17, Table18, Table19, Table20, Table21).
-        Business Context: Provides a comprehensive overview of the total actual expenses across all categories, essential for high-level budget analysis and net calculations.
+Formula Examples:
+  - Readable formula: "=[Actual]-[Difference]"
+  - Mathematical notation: "Actual - Difference = Result"
+  - Readable formula: "=[Actual]-[Actual]"
+  - Mathematical notation: "Actual - Actual = Result"
+  - Readable formula: "=[Difference]-[Difference]"
+  - Mathematical notation: "Difference - Difference = Result"
+  - Readable formula: "=[Difference]-[Actual]"
+  - Mathematical notation: "Difference - Actual = Result"
 
-Pattern: TABLE REFERENCES (Direct Value Extraction)
+Occurrence Count: 5 formulas follow this pattern (2 for `=[Actual]-[Difference]`, 1 for `=[Actual]-[Actual]`, 1 for `=[Difference]-[Difference]`, 1 for `=[Difference]-[Actual]`)
 
-  Formula Examples:
-    1.  Readable Formula: =Table2[[#Totals],[Budget]]
-        Mathematical Notation: Value from the 'Totals' row of the 'Budget' column in Table2
-        Occurrence Count: 1 formula follows this pattern
-        Applied to Cells: G5
-        Purpose: This formula directly extracts the aggregated 'Budget' total from the designated totals row of 'Table2'. Table2 likely represents the Income category.
-        Dependencies: Directly depends on the structured data in 'Table2', specifically its totals row for the 'Budget' column.
-        Business Context: Used to bring in a specific category's overall budget total for further grand total or net calculations.
+Applied to Cells:
+  I5, I6 (for `=[Actual]-[Difference]`)
+  G7 (for `=[Actual]-[Actual]`)
+  H7 (for `=[Difference]-[Difference]`)
+  I7 (for `=[Difference]-[Actual]`)
 
-    2.  Readable Formula: =Table2[[#Totals],[Actual]]
-        Mathematical Notation: Value from the 'Totals' row of the 'Actual' column in Table2
-        Occurrence Count: 1 formula follows this pattern
-        Applied to Cells: H5
-        Purpose: This formula directly extracts the aggregated 'Actual' total from the designated totals row of 'Table2'. Table2 likely represents the Income category.
-        Dependencies: Directly depends on the structured data in 'Table2', specifically its totals row for the 'Actual' column.
-        Business Context: Used to bring in a specific category's overall actual total for further grand total or net calculations.
+Purpose:
+  These formulas perform subtraction operations on aggregated total values, rather than individual line items, to derive overall variances or balances.
+  - `=[Actual]-[Difference]` (e.g., I5, I6): Calculates the variance between a budgeted total and an actual total for a specific consolidated category (e.g., Total Income Budget vs. Total Income Actual, or Total Expenses Budget vs. Total Expenses Actual). In this context, 'Actual' represents the budgeted total and 'Difference' represents the actual total from the directly preceding columns.
+  - `=[Actual]-[Actual]` (e.g., G7): Calculates the overall balance for budgeted amounts by subtracting total budgeted expenses from total budgeted income. Here, both 'Actual' references refer to different aggregated "Budget" values.
+  - `=[Difference]-[Difference]` (e.g., H7): Calculates the overall balance for actual amounts by subtracting total actual expenses from total actual income. Here, both 'Difference' references refer to different aggregated "Actual" values.
+  - `=[Difference]-[Actual]` (e.g., I7): Calculates the difference between the overall actual financial balance and the overall budgeted financial balance. Here, 'Difference' is the actual balance and 'Actual' is the budgeted balance.
 
-Pattern: SUBTOTAL/AGGREGATE FUNCTIONS
+Dependencies:
+  - "Actual": Represents an aggregated total figure (e.g., total budgeted income, total budgeted expenses, or overall budgeted balance).
+  - "Difference": Represents another aggregated total figure (e.g., total actual income, total actual expenses, or overall actual balance).
+  The specific values that 'Actual' and 'Difference' refer to vary based on the cell's position and the preceding columns, typically deriving from sums or direct table total references.
 
-  Formula Examples:
-    1.  Readable Formula: =SUBTOTAL(9,[Budget])
-        Mathematical Notation: SUBTOTAL(Function_Code_9, [Budget Column Range]) = Sum of visible 'Budget' values
-        Occurrence Count: 17 formulas follow this pattern
-        Applied to Cells: B13, G23, B29, G35, B42, G43, B53, G57, B62, G64, B70, G72, B78, G81, B84, B91, G91
-        Purpose: This formula calculates the sum of all visible numeric values within the 'Budget' column of the current range, typically the column of an Excel Table. Function Code 9 represents the SUM function, which automatically adjusts when rows are filtered or hidden, providing dynamic totals.
-        Dependencies: Depends on the data within the '[Budget]' column of the current active table or range where the formula resides.
-        Business Context: Provides flexible category totals for budgeted amounts. If the user filters the data within a table, this subtotal will automatically update to reflect only the visible items, which is extremely useful for interactive analysis.
+Business Context:
+  These formulas provide high-level summary insights, moving beyond individual items to show performance at the consolidated income, expense, and overall balance levels. They answer critical questions like "Did we meet our total income budget?", "How much did we actually spend compared to our total budget?", and "What is the net difference between our actual and budgeted financial health?". The abstract nature of 'Actual' and 'Difference' in the readable formula highlights their role as placeholders for specific total values in these summary calculations.
 
-    2.  Readable Formula: =SUBTOTAL(9,[Actual])
-        Mathematical Notation: SUBTOTAL(Function_Code_9, [Actual Column Range]) = Sum of visible 'Actual' values
-        Occurrence Count: 17 formulas follow this pattern
-        Applied to Cells: C13, H23, C29, H35, C42, H43, C53, H57, C62, H64, C70, H72, C78, H81, C84, C91, H91
-        Purpose: Similar to the Budget subtotal, this formula calculates the sum of all visible numeric values within the 'Actual' column of the current range or table. It adjusts dynamically with filtering.
-        Dependencies: Depends on the data within the '[Actual]' column of the current active table or range.
-        Business Context: Provides flexible category totals for actual expenditures/income, dynamically adjusting to filters for focused analysis.
+---
 
-    3.  Readable Formula: =SUBTOTAL(9,[Difference])
-        Mathematical Notation: SUBTOTAL(Function_Code_9, [Difference Column Range]) = Sum of visible 'Difference' values
-        Occurrence Count: 17 formulas follow this pattern
-        Applied to Cells: D13, I23, D29, I35, D42, I43, D53, I57, D62, I64, D70, I72, D78, I81, D84, D91, I91
-        Purpose: This formula calculates the sum of all visible numeric values within the 'Difference' (variance) column of the current range or table, dynamically adjusting with filtering.
-        Dependencies: Depends on the data within the '[Difference]' column of the current active table or range, which itself depends on 'Budget' and 'Actual' columns.
-        Business Context: Provides flexible category totals for variances, allowing users to see the total over/under budget for visible items after applying filters.
+Pattern: AGGREGATE SUMMATION
 
-Pattern: TEXT/CONCATENATION
+Formula Examples:
+  - Readable formula: "=SUM(,Table5[[#Totals],[Budget]],Table20[[#Totals],[Budget]],...)"
+  - Mathematical notation: "SUM(Total Budget for Table 5, Total Budget for Table 20, ...) = Grand Total Budget"
+  - Readable formula: "=SUBTOTAL(9,[Budget])"
+  - Mathematical notation: "SUBTOTAL(Sum Function (9), Budget Column) = Category Budget Total"
 
-  Formula Examples:
-    1.  Readable Formula: ="Total " & Table2[[#Headers],[INCOME]]
-        Mathematical Notation: "Total " concatenated with the header of the 'INCOME' column from Table2
-        Occurrence Count: 19 formulas follow this pattern
-        Applied to Cells: A13, F23, A29, F35, A42, F43, A53, F57, A62, F64, A70, F72, A78, F81, A84, A91, F91
-        Purpose: This formula dynamically creates a text label for total rows by concatenating the literal string "Total " with the actual header text of a specific column (e.g., "INCOME") from a named Excel Table.
-        Dependencies: Depends on the header row (`[[#Headers]]`) of the specified table (e.g., Table2, Table6, Table5) and column (e.g., `[INCOME]`, `[SAVINGS]`).
-        Business Context: Ensures that summary rows have consistent and dynamically generated labels. If the header of the source table column changes, the "Total" label will update automatically, reducing maintenance effort and improving accuracy.
+Occurrence Count: 20 formulas follow this pattern (2 for `SUM`, 18 for `SUBTOTAL`)
+
+Applied to Cells:
+  G6 (for `SUM` of Budget Totals)
+  H6 (for `SUM` of Actual Totals)
+  B13, G23, B29, G35, B42, G43, B53, G57, B62, G64, B70, G72, B78, G81, B84, B91, G91 (for `SUBTOTAL(9,[Budget])`)
+  C13, H23, C29, H35, C42, H43, C53, H57, C62, H64, C70, H72, C78, H81, C84, C91, H91 (for `SUBTOTAL(9,[Actual])`)
+  D13, I23, D29, I35, D42, I43, D53, I57, D62, I64, D70, I72, D78, I81, D84, D91, I91 (for `SUBTOTAL(9,[Difference])`)
+
+Purpose:
+  These formulas are used to aggregate numerical values.
+  - SUM (e.g., G6, H6): Calculates a grand total by summing up the `[[#Totals]]` rows from multiple, distinct structured Excel tables. This is typically used for consolidated figures like total expenses across many categories.
+  - SUBTOTAL (e.g., B13, C13, D13): Calculates the sum of a specific column within a given range, dynamically adjusting if rows are filtered or hidden. The function code '9' specifies the SUM function. This is used to provide category totals for "Budget", "Actual", and "Difference" that are robust to filtering.
+
+Dependencies:
+  - SUM: Depends on the `[[#Totals],[Budget]]` or `[[#Totals],[Actual]]` properties of a large number of named Excel Tables (e.g., Table5, Table20, Table21, Table19, Table15, Table16, Table17, Table18, Table14, Table13, Table12, Table11, Table10, Table8, Table7, Table6).
+  - SUBTOTAL: Depends on the data within the specific column (e.g., "Budget", "Actual", "Difference") that the formula is applied to, within the context of its defined range (which isn't explicitly shown here but implied by its usage in total rows for categories).
+
+Business Context:
+  These aggregation formulas are crucial for summarization and reporting. The SUM formulas provide the critical high-level totals needed for overall financial health assessment (e.g., total budgeted expenses, total actual expenses). The SUBTOTAL formulas offer flexible, dynamic category totals that are essential for interactive analysis; users can filter categories or specific items, and the subtotal will automatically reflect only the visible data, ensuring accurate sub-segment reporting.
+
+---
+
+Pattern: DIRECT TABLE REFERENCES (Extracting Totals)
+
+Formula Examples:
+  - Readable formula: "=Table2[[#Totals],[Budget]]"
+  - Mathematical notation: "Total of 'Budget' column in Table2"
+  - Readable formula: "=Table2[[#Totals],[Actual]]"
+  - Mathematical notation: "Total of 'Actual' column in Table2"
+
+Occurrence Count: 2 formulas follow this pattern (1 for `[[#Totals],[Budget]]`, 1 for `[[#Totals],[Actual]]`)
+
+Applied to Cells:
+  G5 (for `Table2[[#Totals],[Budget]]`)
+  H5 (for `Table2[[#Totals],[Actual]]`)
+
+Purpose:
+  These formulas directly extract the pre-calculated total row value for a specific column within a named Excel Table. This allows for clean and robust referencing of category totals in summary sections, without manually defining ranges.
+
+Dependencies:
+  - Table2: Specifically, the automatically generated "Total" row for the "Budget" column within Table2, and the "Total" row for the "Actual" column within Table2.
+
+Business Context:
+  These formulas are used to pull in key aggregated figures from primary data tables into a summary area. In this context, Table2 likely represents the "Income" section of the budget. G5 retrieves the total budgeted income, and H5 retrieves the total actual income. This method of referencing ensures that if the underlying data in Table2 changes or rows are added/removed, the totals correctly update without requiring formula adjustments. It underpins the higher-level summary calculations.
+
+---
+
+Pattern: TEXT CONCATENATION (Table Header Labels)
+
+Formula Examples:
+  - Readable formula: "=\"Total \" & Table2[[#Headers],[INCOME]]"
+  - Mathematical notation: "Text 'Total ' concatenated with the header of the 'INCOME' column in Table2"
+
+Occurrence Count: 16 formulas follow this pattern
+
+Applied to Cells:
+  A13 (for `Table2[[#Headers],[INCOME]]`)
+  F23 (for `Table6[[#Headers],[SAVINGS]]`)
+  A29 (for `Table5[[#Headers],[HOME EXPENSES]]`)
+  F35 (for `Table7[[#Headers],[OBLIGATIONS]]`)
+  A42 (for `Table20[[#Headers],[DAILY LIVING]]`)
+  F43 (for `Table8[[#Headers],[BUSINESS EXPENSE]]`)
+  A53 (for `Table21[[#Headers],[CHILDREN]]`)
+  F57 (for `Table10[[#Headers],[ENTERTAINMENT]]`)
+  A62 (for `Table19[[#Headers],[TRANSPORTATION]]`)
+  F64 (for `Table11[[#Headers],[PETS]]`)
+  A70 (for `Table15[[#Headers],[HEALTH]]`)
+  F72 (for `Table12[[#Headers],[SUBSCRIPTIONS]]`)
+  A78 (for `Table16[[#Headers],[INSURANCE]]`)
+  F81 (for `Table13[[#Headers],[VACATION]]`)
+  A84 (for `Table17[[#Headers],[EDUCATION]]`)
+  A91 (for `Table18[[#Headers],[CHARITY/GIFTS]]`)
+  F91 (for `Table14[[#Headers],[MISCELLANEOUS]]`)
+
+Purpose:
+  These formulas dynamically generate descriptive labels for total rows or summary sections. They concatenate the static text "Total " with the actual header text of a specific column from a named Excel Table. This ensures that summary labels are consistent with the source table names and automatically update if a header is changed.
+
+Dependencies:
+  - Named Excel Tables: The formulas depend on the specified named Excel Tables (e.g., Table2, Table6, Table5, etc.) and the existence of the referenced column header within those tables (e.g., "INCOME", "SAVINGS", "HOME EXPENSES").
+
+Business Context:
+  This pattern enhances the sheet's maintainability and professionalism. Instead of hardcoding "Total INCOME", the formula pulls "INCOME" directly from the table header. This makes the sheet more robust to changes in category names and ensures consistency between the detailed tables and the summary areas. It makes the sheet more user-friendly and less prone to manual update errors.
+
+---
 
 ================================================================================
 PART 3: DEPENDENCY ANALYSIS
 ================================================================================
 
 3.1 Formula Dependencies
-   The formulas in the sheet exhibit a hierarchical dependency structure, where raw data from tables feeds into intermediate calculations (variances, subtotals), which then feed into higher-level aggregations and net results.
+   The sheet exhibits a clear hierarchical dependency structure, moving from detailed item-level calculations to aggregated totals and then to overall summary variances.
 
-   1.  Individual Variances:
-       -   Cells D5-D12 (=[Actual]-[Budget]) depend on their respective 'Actual' and 'Budget' cells (e.g., D5 depends on C5 and B5).
-       -   Cells D16-D23, D24-D28, D32-D34, D36-D41, D45-D52, D56, D58-D61, D65-D69, D73-D77, D81-D83, D87-D90 (=[Budget]-[Actual]) depend on their respective 'Budget' and 'Actual' cells (e.g., D16 depends on B16 and C16).
-       -   Cells I16-I22, I26-I28, I32-I34, I38-I41, I46-I52, I56, I60-I61, I67-I69, I75-I77, I87-I90 (=[Budget]-[Actual]) depend on their respective 'Budget' and 'Actual' cells.
+   - Item-Level Differences:
+     - Cells D5:D12 (Pattern: `=[Actual]-[Budget]`) depend directly on C5:C12 (Actual) and B5:B12 (Budget).
+     - Cells D16, I16, D17, I17, etc. (Pattern: `=[Budget]-[Actual]`) depend directly on their respective B (Budget) and C (Actual) column values.
 
-   2.  Category Subtotals:
-       -   Cells B13, G23, B29, etc. (=SUBTOTAL(9,[Budget])) depend on the 'Budget' column within their respective tables/ranges.
-       -   Cells C13, H23, C29, etc. (=SUBTOTAL(9,[Actual])) depend on the 'Actual' column within their respective tables/ranges.
-       -   Cells D13, I23, D29, etc. (=SUBTOTAL(9,[Difference])) depend on the 'Difference' column within their respective tables/ranges (which in turn depends on 'Budget' and 'Actual' columns).
+   - Category Totals:
+     - Cells B13, G23, B29, etc. (Pattern: `=SUBTOTAL(9,[Budget])`) depend on the visible data within their respective 'Budget' columns.
+     - Cells C13, H23, C29, etc. (Pattern: `=SUBTOTAL(9,[Actual])`) depend on the visible data within their respective 'Actual' columns.
+     - Cells D13, I23, D29, etc. (Pattern: `=SUBTOTAL(9,[Difference])`) depend on the visible data within their respective 'Difference' columns, which in turn depend on 'Budget' and 'Actual' columns.
 
-   3.  Grand Totals / Overall Net Calculations:
-       -   Cell G5 (=Table2[[#Totals],[Budget]]) depends on Table2.
-       -   Cell H5 (=Table2[[#Totals],[Actual]]) depends on Table2.
-       -   Cell G6 (=SUM(Table5[[#Totals],[Budget]], ...)) depends on Table5, Table20, Table21, Table19, Table15, Table16, Table17, Table18, Table14, Table13, Table12, Table11, Table10, Table8, Table7, Table6.
-       -   Cell H6 (=SUM(Table5[[#Totals],[Actual]], ...)) depends on the same tables as G6.
-       -   Cell I5 (=[Actual]-[Difference]) depends on G5 and H5, therefore indirectly on Table2.
-       -   Cell G7 (=[Actual]-[Actual]) depends on G5 and G6, therefore indirectly on Table2 and all expense tables.
-       -   Cell H7 (=[Difference]-[Difference]) depends on H5 and H6, therefore indirectly on Table2 and all expense tables.
-       -   Cell I7 (=[Difference]-[Actual]) depends on H7 and G7, therefore indirectly on Table2 and all expense tables.
+   - High-Level Income Totals:
+     - G5 (Budget Income Total) depends directly on `Table2[[#Totals],[Budget]]`.
+     - H5 (Actual Income Total) depends directly on `Table2[[#Totals],[Actual]]`.
 
-   4.  Dynamic Category Headers:
-       -   Cells A13, F23, A29, etc. (="Total " & TableX[[#Headers],[COLUMN]]) depend on the header row of their respective tables (e.g., Table2, Table6).
+   - High-Level Expense Totals:
+     - G6 (Total Budget Expenses) depends on the `[[#Totals],[Budget]]` of numerous expense tables (Table5, Table20, Table21, Table19, Table15, Table16, Table17, Table18, Table14, Table13, Table12, Table11, Table10, Table8, Table7, Table6).
+     - H6 (Total Actual Expenses) depends on the `[[#Totals],[Actual]]` of the same numerous expense tables listed for G6.
+
+   - Overall Summary Variances/Balances:
+     - I5 (Budget Income Total - Actual Income Total) depends on G5 and H5, which both depend on `Table2`.
+     - I6 (Budget Expenses Total - Actual Expenses Total) depends on G6 and H6, which both depend on many expense tables.
+     - G7 (Overall Budget Balance) depends on G5 (Budget Income Total) and G6 (Total Budget Expenses).
+     - H7 (Overall Actual Balance) depends on H5 (Actual Income Total) and H6 (Total Actual Expenses).
+     - I7 (Variance of Balances) depends on H7 (Overall Actual Balance) and G7 (Overall Budget Balance).
 
 3.2 Table Dependencies
-   Structured Excel Tables are central to this sheet's functionality.
-   -   Table2: Heavily used for overall Income Budget and Actual totals (G5, H5) and for generating the "Total INCOME" header (A13).
-   -   Table5, Table6, Table7, Table8, Table10, Table11, Table12, Table13, Table14, Table15, Table16, Table17, Table18, Table19, Table20, Table21: These 16 tables are heavily used for:
-       -   Contributing to the grand total expense calculations (G6, H6).
-       -   Generating dynamic "Total" headers for their respective categories (e.g., Table6 for F23, Table5 for A29).
-       -   Implicitly, these tables contain the individual 'Budget' and 'Actual' columns that feed into the `SUBTOTAL` formulas (e.g., `SUBTOTAL(9,[Budget])` within each table's context).
-
-   The tables are most heavily used for their `[[#Totals],[Budget]]` and `[[#Totals],[Actual]]` attributes to provide aggregated values for higher-level sum calculations, and for `[[#Headers],[COLUMN]]` to create dynamic labels.
+   The formulas heavily rely on structured Excel Tables for data input and aggregation.
+   - Table2: Most heavily used for overall income totals, feeding directly into G5 and H5, and indirectly into I5, G7, H7, I7. It also provides the "INCOME" header for cell A13.
+   - Expense Tables (Table5, Table20, Table21, Table19, Table15, Table16, Table17, Table18, Table14, Table13, Table12, Table11, Table10, Table8, Table7, Table6): These tables are extensively used by the large SUM formulas in G6 and H6 to aggregate total budgeted and actual expenses. Each of these tables also provides headers for their respective "Total" labels (e.g., Table6 for F23, Table5 for A29).
+   - The `SUBTOTAL` formulas operate on columns within what are presumably these or other tables, or ranges representing them. The dependency list from the JSON for SUBTOTAL formulas is empty, implying the dependency is implicit to the column within its specific context.
 
 3.3 Cross-Reference Map
-   Source Data -> Intermediate Calculations -> Final Results
-
-   1.  Individual Table Data (e.g., Table2[Budget], Table2[Actual])
-       -> Individual Line Item Differences (e.g., D5:D12, D16:D23, etc.)
-       -> Category Subtotals (e.g., B13, C13, D13, etc. using SUBTOTAL)
-       -> Table Totals (e.g., Table2[[#Totals],[Budget]], Table5[[#Totals],[Actual]] etc., which are often implicitly calculated within tables)
-
-   2.  Table Totals for Income (Table2[[#Totals],[Budget]], Table2[[#Totals],[Actual]])
-       -> G5 (Total Budget Income), H5 (Total Actual Income)
-       -> I5 (Income Variance: Total Budget Income - Total Actual Income)
-
-   3.  Table Totals for Expenses (Table5, Table6, ..., Table21 for [[#Totals],[Budget]] and [[#Totals],[Actual]])
-       -> G6 (Grand Total Budget Expenses)
-       -> H6 (Grand Total Actual Expenses)
-       -> I6 (Expense Variance: Grand Total Budget Expenses - Grand Total Actual Expenses)
-
-   4.  Aggregated Totals:
-       G5 (Total Budget Income) & G6 (Grand Total Budget Expenses)
-       -> G7 (Net Budget: Total Budget Income - Grand Total Budget Expenses)
-
-       H5 (Total Actual Income) & H6 (Grand Total Actual Expenses)
-       -> H7 (Net Actual: Total Actual Income - Grand Total Actual Expenses)
-
-   5.  Final Overall Variance:
-       G7 (Net Budget) & H7 (Net Actual)
-       -> I7 (Net Variance: Net Actual - Net Budget)
-
-   This shows a clear progression from granular data to high-level financial summary.
+   - Source Data: Individual "Budget" and "Actual" values within various tables (e.g., Table2, Table5, Table6, etc.)
+     -> Intermediate Calculations (Item-Level): "Difference" columns within each table (e.g., D5, D16)
+     -> Intermediate Calculations (Category Totals): SUBTOTALs for each category (e.g., B13, C13, D13) AND Direct Table Totals (e.g., G5, H5).
+     -> Intermediate Calculations (Grand Totals): SUMs of multiple table totals (e.g., G6, H6).
+     -> Final Results: Overall variance calculations and balances (e.g., I5, I6, G7, H7, I7).
+   - The text concatenation formulas (e.g., A13) feed off table headers to create labels, running in parallel to the numerical calculations.
 
 3.4 Circular References & Issues
-   Based on the provided unique formulas and their dependencies, there are no immediate signs of circular references. The dependencies flow in a clear, unidirectional manner from raw data to aggregated results. No broken or suspicious dependencies are explicitly identified in the formula structures themselves; however, the inconsistent naming of 'Actual' and 'Difference' in certain `readable_formula` fields for cells like I5 (where 'Actual' refers to a budget total and 'Difference' refers to an actual total) could be confusing for a user trying to interpret the formula's purpose without deep context. This is more of a clarity issue than a functional error.
+   Based on the provided formulas and their dependencies, there are no immediate signs of circular references. The calculations generally flow in one direction: from raw data to item-level variances, then to category totals, then to grand totals, and finally to overall summary analyses. The reliance on structured table features, including `[[#Totals]]` and `[[#Headers]]`, helps maintain this clear data flow and reduces the risk of manual errors that could lead to circularity.
 
 ================================================================================
 PART 4: INSIGHTS & ANALYSIS
 ================================================================================
 
 4.1 Formula Patterns Identified
-   The dominant calculation pattern is SUBTRACTION for variance analysis, with 120 occurrences across various forms (e.g., `[Actual]-[Budget]`, `[Budget]-[Actual]`, and variations for aggregated totals). This highlights the sheet's core purpose of tracking deviations from budget. The next most frequent pattern is SUBTOTAL, used 51 times for dynamic aggregation of budget, actual, and difference figures within categories. TEXT/CONCATENATION is also significant (19 times) for dynamic header generation. SUM and direct TABLE REFERENCES are used less frequently but are critical for grand totals. The sheet effectively employs these patterns to create a multi-layered financial overview.
+   The dominant calculation patterns are:
+   1. Subtraction: Extremely frequent for calculating variances at both the item and aggregated total levels. This is fundamental to budgeting analysis.
+   2. Aggregation (SUM and SUBTOTAL): Used extensively to sum up values, either dynamically within categories (SUBTOTAL) or by consolidating totals from multiple structured tables (SUM).
+   3. Structured Table References: Pervasive use of `TableX[[#Totals],[Column]]` and `TableX[[#Headers],[Column]]` indicates a well-structured approach to data management.
+   The sheet repeatedly applies similar calculation logic for different categories or summary levels, demonstrating a consistent analytical framework for budget versus actual comparison.
 
 4.2 Best Practices Observed
-   1.  Extensive use of Excel Tables: The sheet leverages structured table references (`TableX[[#Totals],[Column]]`, `TableX[[#Headers],[Column]]`) which is excellent for data integrity and maintainability. Formulas automatically adjust if rows are added or removed from tables.
-   2.  Dynamic Aggregation with SUBTOTAL: The consistent use of `SUBTOTAL(9,...)` for category totals is a strong best practice. It allows users to filter data within tables, and the totals will automatically update to reflect only the visible rows, enhancing analytical flexibility.
-   3.  Dynamic Headers: Concatenating "Total " with table headers creates robust and self-updating labels for summary rows, reducing manual effort and potential for errors if category names change.
-   4.  Consistency in Variance Calculation: While there are two inverse patterns for variance (`Actual - Budget` and `Budget - Actual`), they are applied consistently across different types of data, indicating a clear methodology.
+   - Excellent use of Excel Tables: The sheet leverages structured references effectively for robustness, scalability, and maintainability. This is a significant best practice as it automatically adjusts formulas for added/deleted rows and makes formulas highly readable.
+   - Dynamic Totals with SUBTOTAL: The use of SUBTOTAL(9,...) is a best practice for category totals, allowing users to filter data without invalidating the sums, which is crucial for interactive budget analysis.
+   - Dynamic Labels: Concatenating text with `TableX[[#Headers]]` is a good practice for creating self-updating, consistent labels across the report.
 
 4.3 Potential Issues
-   1.  Ambiguous `readable_formula` Naming: For formulas like `=[Actual]-[Difference]` (e.g., I5), where `Actual` actually refers to a Budget total (G5) and `Difference` refers to an Actual total (H5) based on the cell references, the `readable_formula` is highly misleading. This can cause significant confusion for anyone reviewing or modifying the sheet.
-   2.  Overly Long SUM Formulas: The `SUM` formulas for grand total expenses (G6, H6) concatenate 16 individual table references. While functional, this formula becomes very long and cumbersome to read or modify. If more expense categories are added, it will only grow, making maintenance challenging.
-   3.  Redundant Argument in SUM: The formula for G6 includes a blank first argument (`=SUM(,Table5...)`). While Excel often tolerates this, it's technically a minor imperfection and suggests a potential copy-paste artifact.
-   4.  Lack of Named Ranges for Aggregates: While tables are named, the intermediate aggregate cells like G5, H5, G6, H6 (Total Income Budget, Total Actual Income, Grand Total Budget Expenses, Grand Total Actual Expenses) are not explicitly named. This forces complex formulas like G7, H7, I7 to rely on cell references (G5, G6, H5, H6) rather than more readable named ranges, slightly reducing clarity.
+   - Abstract `readable_formula` for Summary Subtractions: The `readable_formula` field provided for formulas like `=[Actual]-[Difference]` or `=[Actual]-[Actual]` in the summary sections can be ambiguous when interpreted literally (e.g., "Actual" might refer to a Budgeted Total in one context and Actual Total in another). While the formulas themselves are correct in their context (G5-H5), the abstract column names in the `readable_formula` could lead to confusion if relying solely on them without understanding the specific context of the summary columns.
+   - Long SUM Formulas: The SUM formulas for grand totals (e.g., G6, H6) are very long due to listing each table individually. While functionally correct, they could become unwieldy if many more tables are added. This is a minor maintainability concern.
+   - Empty Argument in SUM: One SUM formula `SUM(,Table5...)` has an empty first argument. While Excel handles this gracefully, it's an unusual syntax and could indicate a minor oversight or an attempt to make the argument list consistent (e.g., if there was an optional first range that was later removed).
 
 4.4 Key Findings
-   1.  Robust Budget-to-Actual Comparison: The sheet is meticulously designed to compare budgeted figures against actuals, with a strong emphasis on calculating variances at multiple levels of granularity.
-   2.  Heavy Reliance on Structured Tables: The foundation of the sheet is a well-organized set of Excel Tables, enabling flexible data management and formula extensibility.
-   3.  Multi-level Aggregation: Calculations span from individual line item differences to category subtotals (using SUBTOTAL) and culminate in comprehensive grand totals and net financial positions (using SUM and subsequent subtractions).
-   4.  Dynamic Reporting Capabilities: The use of SUBTOTAL and dynamic text headers facilitates flexible analysis, allowing users to filter data and still see accurate summary information.
-   5.  Clarity vs. Accuracy Challenge: While the formulas are numerically accurate, some `readable_formula` interpretations for aggregated variance calculations present a naming ambiguity that could hinder user comprehension and trust.
+   1. Comprehensive Budget Analysis: The sheet is designed for detailed budget vs. actual comparison across a wide array of financial categories (income, savings, various expenses).
+   2. Structured Data Foundation: Heavy reliance on Excel Tables is the architectural backbone, ensuring data integrity and ease of management.
+   3. Hierarchical Aggregation: Data flows logically from individual items to category subtotals, then to grand totals, and finally to overall financial balance variances.
+   4. Dynamic Reporting Capabilities: The use of SUBTOTAL allows for flexible, interactive analysis by accommodating data filtering without formula breakage.
+   5. High Formula Quality: Despite some minor stylistic points, the formulas are well-constructed, robust, and correctly implement the required financial calculations.
 
 4.5 Recommendations
-   1.  Standardize Naming Conventions for Aggregates: Review and rename any contextual headers or implicitly referenced cells (like G5, H5, etc.) to ensure that the `readable_formula` accurately reflects the meaning of the data being referenced. For example, ensure that a cell truly represents "Actual" if it's named "Actual" in a formula.
-   2.  Simplify Grand Total SUM Formulas: Consider using a different approach for summing totals from many tables. If all expense tables are on the same sheet and consistently named (e.g., Table_Expense_1, Table_Expense_2), a dynamic named range or a `SUMPRODUCT` with `INDIRECT` could potentially simplify the long `SUM` formulas for G6 and H6, or use a helper column to sum totals more concisely.
-   3.  Correct Minor Formula Syntax: Remove the redundant blank argument from the `SUM` formula in G6 to maintain clean syntax.
-   4.  Implement Named Ranges for Key Aggregates: Create explicit named ranges for cells like G5 ("TotalIncomeBudget"), H5 ("TotalIncomeActual"), G6 ("TotalExpenseBudget"), H6 ("TotalExpenseActual"), and the net results (G7, H7, I7). This would significantly improve the readability and maintainability of dependent formulas like `G7 = TotalIncomeBudget - TotalExpenseBudget`.
-   5.  Provide Internal Documentation: Given the potential for ambiguity in some formula labels, consider adding comments to key cells or a dedicated "Formulas Explained" section within the sheet to clarify complex dependencies or contextual meanings.
+   - Clarify Naming Conventions: For clarity, particularly in summary sections, consider standardizing header names or introducing named ranges that explicitly reflect their content (e.g., "Budget_Income_Total", "Actual_Income_Total") if the abstract 'Actual' and 'Difference' placeholders in `readable_formula` are causing conceptual confusion. This would make the high-level summary formulas more intuitively understandable without deep context.
+   - Consolidate SUM Ranges (Optional): For the very long SUM formulas consolidating totals from many expense tables, consider creating a single named range that encompasses all relevant `[[#Totals],[Budget]]` or `[[#Totals],[Actual]]` references across these tables, if possible without sacrificing flexibility. Alternatively, if future tables follow a consistent naming pattern, a dynamic range formula could simplify the SUM.
+   - Address Minor Syntax: Review the SUM formula with the empty first argument (`=SUM(,Table5...)`) to either remove the comma or ensure it serves a specific, intentional purpose.
 
 ================================================================================
 
